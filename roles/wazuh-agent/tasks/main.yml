@@ -12,5 +12,5 @@
     state: present
   environment:
     WAZUH_MANAGER: "{{ manager_domain }}"
-    WAZUH_AGENT_NAME: "{{ ansible_hostname }}-{{ ansible_hostname | hash('md5')[:6] }}"
+    WAZUH_AGENT_NAME: "{{ ansible_hostname }}-{{ 100 | random }}"
   notify: Start and enable Wazuh agent
