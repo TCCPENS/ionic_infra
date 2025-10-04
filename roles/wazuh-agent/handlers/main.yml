@@ -1,0 +1,8 @@
+---
+- name: Start and enable Wazuh agent
+  become: true
+  ansible.builtin.systemd:
+    name: wazuh-agent
+    daemon_reload: true
+    state: started
+    enabled: true

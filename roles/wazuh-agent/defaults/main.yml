@@ -1,0 +1,4 @@
+---
+manager_domain: "test-dulu-wazuh.tccpens.id"
+
+wazuh_version: "4.13.1"
