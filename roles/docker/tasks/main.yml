@@ -1,0 +1,23 @@
+---
+- name: Docker | import GPG key
+  become: true
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/{{ ansible_distribution | lower }}/gpg
+    dest: "{{ docker_keyring_path }}"
+  tags: add-docker-key
+
+- name: Docker | Add repo
+  become: true
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64 signed-by={{ docker_keyring_path }}] https://download.docker.com/linux/{{ ansible_distribution | lower }} {{ ansible_distribution_release }} stable"
+    state: present
+  tags: add-docker-repo
+
+- name: Docker | Install
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+    name: "{{ docker_packages }}"
+    state: present
+  notify: Enable docker
+  tags: install-docker
