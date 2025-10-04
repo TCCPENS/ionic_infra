@@ -1,0 +1,5 @@
+---
+traefik_certs_dir: "/opt/traefik/certs"
+traefik_config_dir: "/opt/traefik/config"
+
+network_name: "default-net"

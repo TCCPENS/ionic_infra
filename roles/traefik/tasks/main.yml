@@ -1,0 +1,44 @@
+---
+- name: Traefik | Create Traefik config directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ traefik_config_dir }}"
+    state: directory
+  tags: traefik-create-config-dir
+
+- name: Traefik | Create Traefik certs directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ traefik_certs_dir }}"
+    state: directory
+  tags: traefik-create-certs-dir
+
+- name: Traefik | Deploy Traefik config
+  become: true
+  ansible.builtin.template:
+    src: traefik.yml.j2
+    dest: "{{ traefik_config_dir }}/traefik.yml"
+    mode: "0644"
+  tags: traefik-deploy-traefik-config
+
+- name: Traefik | Deploy Traefik
+  become: true
+  community.docker.docker_container:
+    name: traefik-reverse-proxy
+    hostname: traefik
+    image: traefik:latest
+    state: started
+    restart_policy: always
+    env:
+      CF_DNS_API_TOKEN: "{{ cloudflare_api_token }}"
+      CF_API_EMAIL: "{{ cloudflare_email }}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - "{{ traefik_config_dir }}:/etc/traefik:ro"
+      - "{{ traefik_certs_dir }}:/certs"
+    networks:
+      - name: "{{ network_name }}"
+  tags: traefik-start
