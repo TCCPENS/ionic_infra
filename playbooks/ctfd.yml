@@ -1,0 +1,9 @@
+- hosts: ctfd
+  gather_facts: true
+  roles:
+    - role: common
+    - role: docker
+    - role: ctfd
+    - role: traefik
+      network_name: "ctfd-net"
+    - role: wazuh-agent
