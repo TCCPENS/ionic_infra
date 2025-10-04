@@ -1,0 +1,13 @@
+---
+network_name: "ctfd-net"
+
+ctfd_compose_path: "/opt/ctfd"
+
+ctfd_container_volumes:
+  - ctfd_logs
+  - ctfd_uploads
+  - db_data
+  - redis_data
+
+ctfd_domain: "test-dulu-ctfd.tccpens.id"
+chall_manager_domain: "test-dulu-chall.tccpens.id"

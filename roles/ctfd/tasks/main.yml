@@ -1,0 +1,31 @@
+---
+- name: CTFd | Create network
+  become: true
+  community.docker.docker_network:
+    name: "{{ network_name }}"
+    state: present
+  tags: ctfd-create-network
+
+- name: CTFd | Create compose directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ ctfd_compose_path }}"
+    state: directory
+  tags: ctfd-create-compose-dir
+
+- name: CTFd | Copy docker-compose file
+  become: true
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ ctfd_compose_path }}/docker-compose.yml"
+    mode: "0644"
+  tags: ctfd-copy-docker-compose
+
+- name: CTFd | Spin-up CTFd stack
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ ctfd_compose_path }}"
+    files:
+      - docker-compose.yml
+    state: present
+  tags: ctfd-start-stack

@@ -1,0 +1,68 @@
+# File: roles/ctfd/templates/docker-compose.yml.j2
+
+services:
+  db:
+    image: mariadb:12-ubi
+    container_name: db
+    restart: always
+    command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --wait_timeout=28800 --log-warnings=0
+    environment:
+      MARIADB_ROOT_PASSWORD: "{{ db_root_password }}"
+      MARIADB_DATABASE: "{{ db_name }}"
+      MARIADB_USER: "{{ db_user }}"
+      MARIADB_PASSWORD: "{{ db_password }}"
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - {{ network_name }}
+
+  cache:
+    image: redis:alpine
+    container_name: cache
+    restart: always
+    volumes:
+      - redis_data:/data
+    networks:
+      - {{ network_name }}
+
+  ctfd:
+    image: ctferio/ctfd:latest
+    container_name: ctfd
+    restart: always
+    depends_on:
+      - db
+      - cache
+    environment:
+      DATABASE_URL: "mysql+pymysql://{{ db_user }}:{{ db_password }}@db/{{ db_name }}"
+      REDIS_URL: "redis://cache:6379"
+      UPLOAD_FOLDER: "/var/uploads"
+      LOG_FOLDER: "/var/log/CTFd"
+      WORKERS: "1"
+      REVERSE_PROXY: "true"
+      PLUGIN_SETTINGS_CM_API_URL: "http://{{ chall_manager_domain }}:8080"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.ctfd.rule: "Host(`{{ ctfd_domain }}`)"
+      traefik.http.routers.ctfd.entrypoints: "websecure"
+      traefik.http.routers.ctfd.service: "ctfd"
+      traefik.http.services.ctfd.loadbalancer.server.port: "8000"
+      traefik.http.routers.ctfd.tls: "true"
+      traefik.http.routers.ctfd.tls.certresolver: "letsencrypt"
+    volumes:
+      - ctfd_logs:/var/log/CTFd
+      - ctfd_uploads:/var/uploads
+    networks:
+      - {{ network_name }}
+
+volumes:
+  {% for vol in ctfd_container_volumes %}
+    {{ vol }}:
+  {% endfor %}
+
+networks:
+  {{ network_name }}:
+    name: {{ network_name }}
+    enable_ipv6: true
+    driver_opts:
+      com.docker.network.bridge.name: "{{ network_name }}"
