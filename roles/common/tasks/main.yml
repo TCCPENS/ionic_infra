@@ -1,0 +1,38 @@
+---
+- name: Common | Update all packages
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: full
+  tags: common-full-upgrade
+
+- name: Common | Install necessary packages
+  become: true
+  ansible.builtin.apt:
+    name:
+      - btop
+      - curl
+      - ca-certificates
+      - xz-utils
+      - gnupg
+    state: present
+    update_cache: true
+  tags: common-install-packages
+
+- name: Common | Install SSH pubkey
+  ansible.posix.authorized_key:
+    user: user
+    state: present
+    key: "{{ lookup('file', item) }}"
+  with_fileglob:
+    - "{{ role_path }}/files/*.pub"
+  tags: common-install-ssh-key
+
+- name: Common | Install SSHD config
+  become: true
+  ansible.builtin.template:
+    src: sshd-local.conf.j2
+    dest: /etc/ssh/sshd_config.d/sshd-local.conf
+    mode: 0644
+  notify: Restart openssh
+  tags: common-configure-ssh
