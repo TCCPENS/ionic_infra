@@ -1,11 +1,4 @@
 ---
-- name: CTFd | Create network
-  become: true
-  community.docker.docker_network:
-    name: "{{ network_name }}"
-    state: present
-  tags: ctfd-create-network
-
 - name: CTFd | Create compose directory
   become: true
   ansible.builtin.file:
