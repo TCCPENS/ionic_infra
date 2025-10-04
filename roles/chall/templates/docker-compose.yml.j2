@@ -1,0 +1,42 @@
+# File: roles/challenges/templates/docker-compose.yml.j2
+
+services:
+  chall-manager:
+    container_name: chall-manager
+    hostname: chall-manager
+    restart: always
+    image: ctferio/chall-manager:latest
+    environment:
+      OCI_INSECURE: true
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.chall-manager.rule: "Host(`{{ chall_manager_domain }}`)"
+      traefik.http.routers.chall-manager.entrypoints: "websecure"
+      traefik.http.routers.chall-manager.service: "chall-manager"
+      traefik.http.services.chall-manager.loadbalancer.server.port: "8080"
+      traefik.http.routers.chall-manager.tls: "true"
+      traefik.http.routers.chall-manager.tls.certresolver: "letsencrypt"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - {{ network_name }}
+
+  chall-manager-janitor:
+    container_name: chall-manager-janitor
+    depends_on:
+      - chall-manager
+    hostname: chall-manager-janitor
+    restart: always
+    image: ctferio/chall-manager-janitor:latest
+    environment:
+      URL: chall-manager:8080
+      TICKER: 1m
+    networks:
+      - {{ network_name }}
+
+networks:
+  {{ network_name }}:
+    name: {{ network_name }}
+    enable_ipv6: true
+    driver_opts:
+      com.docker.network.bridge.name: "{{ network_name }}"

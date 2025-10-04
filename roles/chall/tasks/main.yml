@@ -1,0 +1,24 @@
+---
+- name: Chall-Manager | Create compose directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ chall_compose_path }}"
+    state: directory
+  tags: chall-create-compose-dir
+
+- name: Chall-Manager | Copy docker-compose file
+  become: true
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ chall_compose_path }}/docker-compose.yml"
+    mode: "0644"
+  tags: chall-copy-docker-compose
+
+- name: Chall-Manager | Spin-up Chall-Manager stack
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ chall_compose_path }}"
+    files:
+      - docker-compose.yml
+    state: present
+  tags: chall-start-stack
