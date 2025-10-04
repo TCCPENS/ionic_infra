@@ -1,0 +1,60 @@
+---
+- name: Wazuh | Install dependencies
+  become: true
+  ansible.builtin.apt:
+    name: [git, curl]
+    state: present
+    update_cache: yes
+  tags: wazuh-install-deps
+
+- name: Wazuh | Clone Wazuh Docker repository
+  become: true
+  ansible.builtin.git:
+    repo: "https://github.com/wazuh/wazuh-docker.git"
+    dest: "{{ clone_dir }}"
+    depth: 1
+    version: "v{{ wazuh_version }}"
+  tags: wazuh-clone-docker-repo
+
+- name: Wazuh | Copy docker-compose file
+  become: true
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ clone_dir }}/single-node/docker-compose.yml"
+    mode: "0644"
+  tags: wazuh-copy-compose
+
+- name: Wazuh | Override dashboard config
+  become: true
+  ansible.builtin.copy:
+    src: opensearch_dashboards.yml
+    dest: "{{ clone_dir }}/single-node/config/wazuh_dashboard/opensearch_dashboards.yml"
+    mode: "0644"
+  tags: wazuh-override-dashboard-config
+
+- name: Wazuh | Run indexer cert generator
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ clone_dir }}/single-node"
+    files:
+      - generate-indexer-certs.yml
+    state: present
+  tags: wazuh-generate-indexer-certs
+
+- name: Wazuh | Remove indexer cert generator
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ clone_dir }}/single-node"
+    files:
+      - generate-indexer-certs.yml
+    state: absent
+  tags: wazuh-remove-indexer-certs
+
+- name: Wazuh | Spin-up Wazuh stack
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ clone_dir }}/single-node"
+    files:
+      - docker-compose.yml
+    state: present
+  tags: wazuh-start-stack
