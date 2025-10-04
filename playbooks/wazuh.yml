@@ -1,0 +1,8 @@
+- hosts: wazuh
+  gather_facts: true
+  roles:
+    - role: common
+    - role: docker
+    - role: wazuh
+    - role: traefik
+      network_name: "wazuh"
