@@ -40,7 +40,7 @@ services:
       LOG_FOLDER: "/var/log/CTFd"
       WORKERS: "1"
       REVERSE_PROXY: "true"
-      PLUGIN_SETTINGS_CM_API_URL: "http://{{ chall_manager_domain }}:8080"
+      PLUGIN_SETTINGS_CM_API_URL: "https://{{ chall_manager_domain }}:443"
     labels:
       traefik.enable: "true"
       traefik.http.routers.ctfd.rule: "Host(`{{ ctfd_domain }}`)"
