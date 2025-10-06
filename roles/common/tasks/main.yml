@@ -15,6 +15,7 @@
       - ca-certificates
       - xz-utils
       - gnupg
+      - iptables-persistent
     state: present
     update_cache: true
   tags: common-install-packages
@@ -36,3 +37,65 @@
     mode: 0644
   notify: Restart openssh
   tags: common-configure-ssh
+
+- name: Common | Set-up iptables (firewall)
+  vars:
+    tcp_ports: "{{ open_ports.tcp }}"
+    udp_ports: "{{ open_ports.udp }}"
+    rules_common:
+      - { chain: INPUT, in_interface: lo, jump: ACCEPT }
+      - { chain: INPUT, ctstate: "ESTABLISHED,RELATED", jump: ACCEPT }
+      - { chain: INPUT, protocol: icmp, jump: ACCEPT }
+      - { chain: INPUT, policy: DROP }
+
+  block:
+    - name: Iptables | Allow TCP ports and ranges
+      become: true
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: tcp
+        jump: ACCEPT
+        destination_ports: "{{ item }}"
+        state: present
+        ip_version: both
+      loop: "{{ tcp_ports }}"
+      when: tcp_ports | length > 0
+      tags: common-iptables-tcp-rules
+
+    - name: Iptables | Allow UDP ports and ranges
+      become: true
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: udp
+        jump: ACCEPT
+        destination_ports: "{{ item }}"
+        state: present
+        ip_version: both
+      loop: "{{ udp_ports }}"
+      when: udp_ports | length > 0
+      tags: common-iptables-udp-rules
+
+    - name: Iptables | Apply common rules
+      become: true
+      ansible.builtin.iptables:
+        chain: "{{ item.chain }}"
+        in_interface: "{{ item.in_interface | default(omit) }}"
+        ctstate: "{{ item.ctstate | default(omit) }}"
+        jump: "{{ item.jump | default(omit) }}"
+        policy: "{{ item.policy | default(omit) }}"
+        protocol: "{{ item.protocol | default(omit) }}"
+        state: present
+        ip_version: both
+      loop: "{{ rules_common }}"
+      tags: common-iptables-common-rules
+
+    - name: Iptables | Save iptables rules for IPv4 and IPv6
+      become: true
+      community.general.iptables_state:
+        path: "/etc/iptables/rules.{{ item.version }}"
+        ip_version: "ip{{ item.version }}"
+        state: saved
+      loop:
+        - { version: v4 }
+        - { version: v6 }
+      tags: common-iptables-save
