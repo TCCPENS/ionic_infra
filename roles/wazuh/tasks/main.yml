@@ -39,6 +39,7 @@
     files:
       - generate-indexer-certs.yml
     state: present
+    remove_orphans: true
   tags: wazuh-generate-indexer-certs
 
 - name: Wazuh | Remove indexer cert generator
@@ -48,6 +49,7 @@
     files:
       - generate-indexer-certs.yml
     state: absent
+    remove_orphans: true
   tags: wazuh-remove-indexer-certs
 
 - name: Wazuh | Spin-up Wazuh stack
@@ -57,4 +59,5 @@
     files:
       - docker-compose.yml
     state: present
+    remove_orphans: true
   tags: wazuh-start-stack
