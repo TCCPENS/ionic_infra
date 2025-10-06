@@ -21,4 +21,5 @@
     files:
       - docker-compose.yml
     state: present
+    remove_orphans: true
   tags: ctfd-start-stack
