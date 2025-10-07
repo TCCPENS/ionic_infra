@@ -2,6 +2,13 @@
   gather_facts: true
   roles:
     - role: common
+      open_ports:
+        tcp:
+          - "22"
+          - "80"
+          - "443"
+          - "8081:8083"
+        udp: []
     - role: docker
     - role: chall
     - role: traefik
