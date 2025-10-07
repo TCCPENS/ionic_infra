@@ -22,7 +22,7 @@
 
 - name: Common | Install SSH pubkey
   ansible.posix.authorized_key:
-    user: user
+    user: "{{ ansible_user }}"
     state: present
     key: "{{ lookup('file', item) }}"
   with_fileglob:
