@@ -1,8 +1,0 @@
-[chall]
-server1 ansible_host=test-dulu-chall.tccpens.id ansible_user=user
-
-[ctfd]
-server2 ansible_host=test-dulu-ctfd.tccpens.id ansible_user=user
-
-[wazuh]
-server3 ansible_host=test-dulu-wazuh.tccpens.id ansible_user=user
