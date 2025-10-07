@@ -45,6 +45,8 @@ services:
       traefik.enable: "true"
       traefik.http.routers.registry.rule: "Host(`{{ registry_domain }}`)"
       traefik.http.routers.registry.entrypoints: "websecure"
+      traefik.http.routers.registry.middlewares: "allow"
+      traefik.http.middlewares.allow.ipallowlist.sourcerange: "{{ allowed_ip_range }}"
       traefik.http.routers.registry.service: "registry"
       traefik.http.services.registry.loadbalancer.server.port: "5000"
       traefik.http.routers.registry.tls: "true"
