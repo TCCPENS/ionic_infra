@@ -1,4 +1,4 @@
 ---
-manager_domain: "test-dulu-wazuh.tccpens.id"
+manager_domain: "{{ 'wazuh.tccpens.id' if env == 'prod' else 'test-dulu-wazuh.tccpens.id' }}"
 
 wazuh_version: "4.13.1"

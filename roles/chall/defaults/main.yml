@@ -1,7 +1,7 @@
 ---
 network_name: "chall-net"
 
-chall_manager_domain: "test-dulu-chall.tccpens.id"
-registry_domain: "test-dulu-registry.tccpens.id"
+chall_manager_domain: "{{ 'chall.tccpens.id' if env == 'prod' else 'test-dulu-chall.tccpens.id' }}"
+registry_domain: "{{ 'registry-chall.tccpens.id' if env == 'prod' else 'test-dulu-registry.tccpens.id' }}"
 
 chall_compose_path: "/opt/chall-manager"

@@ -9,5 +9,5 @@ ctfd_container_volumes:
   - db_data
   - redis_data
 
-ctfd_domain: "test-dulu-ctfd.tccpens.id"
-chall_manager_domain: "test-dulu-chall.tccpens.id"
+ctfd_domain: "{{ 'ctf.tccpens.id' if env == 'prod' else 'test-dulu-ctfd.tccpens.id' }}"
+chall_manager_domain: "{{ 'chall.tccpens.id' if env == 'prod' else 'test-dulu-chall.tccpens.id' }}"
