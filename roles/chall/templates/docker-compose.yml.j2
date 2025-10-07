@@ -15,7 +15,7 @@ services:
       traefik.http.routers.chall-manager.service: "chall-manager"
       traefik.http.services.chall-manager.loadbalancer.server.port: "8080"
       traefik.http.routers.chall-manager.tls: "true"
-      traefik.http.routers.chall-manager.tls.certresolver: "letsencrypt"
+      traefik.http.routers.chall-manager.tls.certresolver: "zerossl"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     networks:

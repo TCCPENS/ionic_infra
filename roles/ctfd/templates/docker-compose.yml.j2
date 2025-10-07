@@ -48,7 +48,7 @@ services:
       traefik.http.routers.ctfd.service: "ctfd"
       traefik.http.services.ctfd.loadbalancer.server.port: "8000"
       traefik.http.routers.ctfd.tls: "true"
-      traefik.http.routers.ctfd.tls.certresolver: "letsencrypt"
+      traefik.http.routers.ctfd.tls.certresolver: "zerossl"
     volumes:
       - ctfd_logs:/var/log/CTFd
       - ctfd_uploads:/var/uploads

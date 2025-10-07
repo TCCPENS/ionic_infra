@@ -19,18 +19,20 @@ entryPoints:
       advertisedPort: 443
 
 certificatesResolvers:
-  letsencrypt:
+  zerossl:
     acme:
-      email: {{ cloudflare_email }}
+      email: {{ acme_email }}
       storage: /certs/acme.json
-      caServer: https://acme-v02.api.letsencrypt.org/directory
-      preferredChain: "ISRG Root X1"
+      caServer: https://acme.zerossl.com/v2/DV90
       dnsChallenge:
         provider: cloudflare
         resolvers:
           - 1.1.1.1:53
           - 9.9.9.9:53
         delayBeforeCheck: 15
+      eab:
+        kid: {{ eab_kid }}
+        hmacEncoded: {{ eab_hmac }}
 
 tls:
   options:

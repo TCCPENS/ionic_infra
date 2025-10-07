@@ -102,7 +102,7 @@ services:
       - traefik.http.routers.wazuh-dasboard.entrypoints=websecure
       - traefik.http.routers.wazuh-dasboard.rule=Host(`{{ dashboard_domain }}`)
       - traefik.http.routers.wazuh-dasboard.tls=true
-      - traefik.http.routers.wazuh-dasboard.tls.certresolver=letsencrypt
+      - traefik.http.routers.wazuh-dasboard.tls.certresolver=zerossl
       - traefik.http.services.wazuh-dasboard.loadbalancer.server.port=5601
     networks:
       - {{ network_name }}
