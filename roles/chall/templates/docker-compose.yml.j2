@@ -34,6 +34,29 @@ services:
     networks:
       - {{ network_name }}
 
+  registry:
+    container_name: registry
+    hostname: registry
+    restart: always
+    image: registry:3
+    environment:
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.registry.rule: "Host(`{{ registry_domain }}`)"
+      traefik.http.routers.registry.entrypoints: "websecure"
+      traefik.http.routers.registry.service: "registry"
+      traefik.http.services.registry.loadbalancer.server.port: "5000"
+      traefik.http.routers.registry.tls: "true"
+      traefik.http.routers.registry.tls.certresolver: "zerossl"
+    volumes:
+      - registry-data:/var/lib/registry
+    networks:
+      - {{ network_name }}
+
+volumes:
+  registry-data:
+
 networks:
   {{ network_name }}:
     name: {{ network_name }}
